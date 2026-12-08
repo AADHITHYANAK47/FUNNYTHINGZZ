@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="FUNNYTHINGZZZ07 logo">
+  <defs>
+    <linearGradient id="ft-wordmark-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#E9D5FF" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+    <linearGradient id="ft-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="50%" stop-color="#FACC15" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="ft-slash-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0" />
+      <stop offset="30%" stop-color="#A855F7" />
+      <stop offset="70%" stop-color="#EC4899" />
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0" />
+    </linearGradient>
+    <filter id="ft-glow" x="-10%" y="-20%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#9333EA" flood-opacity="0.55" />
+    </filter>
+  </defs>
+
+  <!-- Crown mark above center -->
+  <g transform="translate(546, 18)" filter="url(#ft-glow)">
+    <path d="M8 52 L0 16 L28 34 L54 4 L80 34 L108 16 L100 52 Z" fill="url(#ft-gold-grad)" stroke="#78350F" stroke-width="2" stroke-linejoin="round" />
+    <rect x="8" y="56" width="92" height="9" rx="4.5" fill="url(#ft-gold-grad)" />
+    <circle cx="0" cy="14" r="4" fill="#FEF08A" />
+    <circle cx="54" cy="3" r="5" fill="#FEF08A" />
+    <circle cx="108" cy="14" r="4" fill="#FEF08A" />
+  </g>
+
+  <!-- Primary wordmark -->
+  <g transform="translate(600, 186) skewX(-7)" filter="url(#ft-glow)">
+    <text
+      x="0"
+      y="0"
+      text-anchor="middle"
+      font-family="Impact, 'Arial Black', 'Segoe UI Black', sans-serif"
+      font-size="112"
+      font-weight="900"
+      letter-spacing="3"
+      stroke="#1E0B36"
+      stroke-width="14"
+      paint-order="stroke fill"
+      fill="url(#ft-wordmark-grad)">FUNNYTHINGZZZ<tspan fill="url(#ft-gold-grad)">07</tspan></text>
+  </g>
+
+  <!-- Cinematic neon sweep underline -->
+  <path d="M130 228 Q600 202 1070 226 Q600 218 130 228 Z" fill="url(#ft-slash-grad)" />
+</svg>

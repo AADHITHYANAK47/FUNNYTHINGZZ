@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="FUNNYTHINGZZZ07 monochrome logo">
+  <g transform="translate(546, 18)">
+    <path d="M8 52 L0 16 L28 34 L54 4 L80 34 L108 16 L100 52 Z" fill="currentColor" />
+    <rect x="8" y="56" width="92" height="9" rx="4.5" fill="currentColor" />
+  </g>
+  <g transform="translate(600, 186) skewX(-7)">
+    <text
+      x="0"
+      y="0"
+      text-anchor="middle"
+      font-family="Impact, 'Arial Black', 'Segoe UI Black', sans-serif"
+      font-size="112"
+      font-weight="900"
+      letter-spacing="3"
+      fill="currentColor">FUNNYTHINGZZZ07</text>
+  </g>
+  <path d="M130 228 Q600 202 1070 226 Q600 218 130 228 Z" fill="currentColor" opacity="0.75" />
+</svg>
