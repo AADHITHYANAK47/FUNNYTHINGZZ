@@ -1,0 +1,14 @@
+package com.funnythingzzz07.repository;
+
+import com.funnythingzzz07.entity.FollowerSnapshot;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FollowerSnapshotRepository extends JpaRepository<FollowerSnapshot, UUID> {
+    Optional<FollowerSnapshot> findBySnapshotDate(LocalDate snapshotDate);
+    List<FollowerSnapshot> findAllByOrderBySnapshotDateAsc();
+    Optional<FollowerSnapshot> findTopByOrderBySnapshotDateDesc();
+}

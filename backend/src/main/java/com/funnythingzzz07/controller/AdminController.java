@@ -3,13 +3,25 @@ package com.funnythingzzz07.controller;
 import com.funnythingzzz07.dto.ApiDtos.*;
 import com.funnythingzzz07.entity.ChannelStats;
 import com.funnythingzzz07.entity.CollaborationEnquiry;
+import com.funnythingzzz07.entity.InstagramMedia;
 import com.funnythingzzz07.entity.Project;
 import com.funnythingzzz07.entity.Reel;
 import com.funnythingzzz07.repository.ChannelStatsRepository;
 import com.funnythingzzz07.repository.CollaborationEnquiryRepository;
+import com.funnythingzzz07.repository.InstagramMediaRepository;
 import com.funnythingzzz07.repository.ProjectRepository;
 import com.funnythingzzz07.repository.ReelRepository;
+import com.funnythingzzz07.service.AnalyticsService;
+import com.funnythingzzz07.service.InstagramSyncService;
+import com.funnythingzzz07.service.StoryCategorizer;
+import com.funnythingzzz07.service.SupabaseStorageService;
+import com.funnythingzzz07.service.WindsorSnapshotImportService;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -25,17 +37,32 @@ public class AdminController {
     private final ReelRepository reelRepo;
     private final ChannelStatsRepository statsRepo;
     private final CollaborationEnquiryRepository enquiryRepo;
+    private final InstagramMediaRepository mediaRepo;
+    private final AnalyticsService analyticsService;
+    private final InstagramSyncService syncService;
+    private final SupabaseStorageService storageService;
+    private final WindsorSnapshotImportService windsorImportService;
 
     public AdminController(
         ProjectRepository projectRepo,
         ReelRepository reelRepo,
         ChannelStatsRepository statsRepo,
-        CollaborationEnquiryRepository enquiryRepo
+        CollaborationEnquiryRepository enquiryRepo,
+        InstagramMediaRepository mediaRepo,
+        AnalyticsService analyticsService,
+        InstagramSyncService syncService,
+        SupabaseStorageService storageService,
+        WindsorSnapshotImportService windsorImportService
     ) {
         this.projectRepo = projectRepo;
         this.reelRepo = reelRepo;
         this.statsRepo = statsRepo;
         this.enquiryRepo = enquiryRepo;
+        this.mediaRepo = mediaRepo;
+        this.analyticsService = analyticsService;
+        this.syncService = syncService;
+        this.storageService = storageService;
+        this.windsorImportService = windsorImportService;
     }
 
     @GetMapping("/projects")
@@ -104,6 +131,128 @@ public class AdminController {
         reelRepo.deleteById(id);
     }
 
+    // Instagram Media management & manual import fallback
+    @GetMapping("/media")
+    public List<InstagramMediaResponse> listAllInstagramMedia() {
+        return analyticsService.listAllMediaForAdmin();
+    }
+
+    @PostMapping("/media/import")
+    public ResponseEntity<InstagramMediaResponse> importManualInstagramMedia(
+        @Valid @RequestBody ManualInstagramMediaImportRequest req
+    ) {
+        String mediaKey = (req.instagramMediaId() != null && !req.instagramMediaId().isBlank())
+            ? req.instagramMediaId().trim()
+            : deriveMediaIdFromPermalink(req.permalink().trim());
+
+        InstagramMedia media = mediaRepo.findByInstagramMediaId(mediaKey).orElseGet(InstagramMedia::new);
+        boolean isNew = (media.getId() == null);
+
+        media.setInstagramMediaId(mediaKey);
+        media.setPermalink(req.permalink().trim());
+        media.setOriginalThumbnailUrl(req.originalThumbnailUrl().trim());
+        media.setTitle(req.title().trim());
+        media.setCaption(blankToNull(req.caption()));
+        media.setMediaType(req.mediaType().trim().toUpperCase());
+        media.setCategory(StoryCategorizer.normalizeCategory(req.category()));
+        media.setPublishedAt(req.publishedAt());
+        media.setCurrentViews(req.currentViews());
+        media.setReach(req.reach());
+        media.setLikes(req.likes());
+        media.setComments(req.comments());
+        media.setShares(req.shares());
+        media.setSaved(req.saved());
+        if (req.likes() != null || req.comments() != null || req.shares() != null || req.saved() != null) {
+            long inter = (req.likes() != null ? req.likes() : 0L)
+                + (req.comments() != null ? req.comments() : 0L)
+                + (req.shares() != null ? req.shares() : 0L)
+                + (req.saved() != null ? req.saved() : 0L);
+            media.setTotalInteractions(inter);
+        }
+        media.setFeatured(req.isFeatured());
+        media.setPublished(req.isPublished());
+        media.setLastSyncedAt(OffsetDateTime.now(ZoneOffset.UTC));
+
+        String cached = storageService.cacheThumbnail(mediaKey, req.originalThumbnailUrl().trim());
+        if (cached != null) {
+            media.setThumbnailStoragePath(cached);
+        }
+
+        InstagramMedia saved = mediaRepo.save(media);
+        return ResponseEntity.status(isNew ? HttpStatus.CREATED : HttpStatus.OK)
+            .body(analyticsService.toResponse(saved));
+    }
+
+    @PutMapping("/media/{id}")
+    public InstagramMediaResponse updateInstagramMedia(
+        @PathVariable UUID id,
+        @Valid @RequestBody InstagramMediaUpdateRequest req
+    ) {
+        InstagramMedia media = mediaRepo.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Instagram media not found"));
+        media.setTitle(req.title().trim());
+        media.setCategory(StoryCategorizer.normalizeCategory(req.category()));
+        if (req.caption() != null) {
+            media.setCaption(blankToNull(req.caption()));
+        }
+        media.setCurrentViews(req.currentViews());
+        media.setLikes(req.likes());
+        media.setComments(req.comments());
+        media.setShares(req.shares());
+        media.setSaved(req.saved());
+        media.setFeatured(req.isFeatured());
+        media.setPublished(req.isPublished());
+        return analyticsService.toResponse(mediaRepo.save(media));
+    }
+
+    @DeleteMapping("/media/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteInstagramMedia(@PathVariable UUID id) {
+        if (!mediaRepo.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Instagram media not found");
+        }
+        mediaRepo.deleteById(id);
+    }
+
+    // Instagram Graph API Connect, OAuth, Discovery & Sync endpoints
+    @GetMapping("/oauth/url")
+    public java.util.Map<String, String> buildOAuthUrl(
+        @RequestParam String redirectUri,
+        @RequestParam(defaultValue = "ft07_oauth") String state
+    ) {
+        return java.util.Map.of("url", syncService.buildOAuthUrl(redirectUri, state));
+    }
+
+    @PostMapping("/oauth/exchange")
+    public SyncStatusResponse exchangeOAuthCode(@Valid @RequestBody OAuthExchangeRequest req) {
+        return syncService.completeOAuthExchange(req.code(), req.redirectUri());
+    }
+
+    @PostMapping("/sync/discover")
+    public List<InstagramConnectedPageDto> discoverConnectedPages(@Valid @RequestBody InstagramDiscoverRequest req) {
+        return syncService.discoverConnectedPages(req.accessToken());
+    }
+
+    @PostMapping("/sync/connect")
+    public SyncStatusResponse connectAndSync(@Valid @RequestBody InstagramConnectRequest req) {
+        return syncService.connectAndSync(req);
+    }
+
+    @PostMapping({"/collect", "/sync/now"})
+    public SyncStatusResponse triggerOneTimeCollection() {
+        return syncService.syncNow("ONE_TIME_COLLECTION");
+    }
+
+    @PostMapping("/import-snapshot")
+    public SnapshotImportResponse importWindsorSnapshot(@RequestBody String rawJson) {
+        return windsorImportService.importSnapshotJson(rawJson);
+    }
+
+    @GetMapping("/sync/status")
+    public SyncStatusResponse syncStatus() {
+        return syncService.getSyncStatus();
+    }
+
     @GetMapping("/stats")
     public List<ChannelStats> listStats() {
         return statsRepo.findAll();
@@ -116,9 +265,12 @@ public class AdminController {
         }
         ChannelStats stats = new ChannelStats();
         stats.setFollowers(req.followers());
+        stats.setFollowersCount(req.followers());
         stats.setViews7d(req.views7d());
+        stats.setLast7DaysViews(req.views7d());
         stats.setPeriodStart(req.periodStart());
         stats.setPeriodEnd(req.periodEnd());
+        stats.setSource("MANUAL_HISTORICAL");
         return ResponseEntity.status(HttpStatus.CREATED).body(statsRepo.save(stats));
     }
 
@@ -158,6 +310,16 @@ public class AdminController {
         reel.setViews(req.views());
         reel.setPublishedAt(req.publishedAt());
         reel.setFeatured(req.featured());
+    }
+
+    private String deriveMediaIdFromPermalink(String permalink) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] hash = md.digest(permalink.getBytes(StandardCharsets.UTF_8));
+            return "manual_" + HexFormat.of().formatHex(hash, 0, 12);
+        } catch (Exception ex) {
+            return "manual_" + Math.abs(permalink.hashCode());
+        }
     }
 
     private String blankToNull(String value) {

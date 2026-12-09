@@ -4,20 +4,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#06040b',
-        'obsidian-elevated': '#0f0a1a',
-        violetglow: '#8b5cf6',
-        magentaglow: '#d946ef',
-        electricblue: '#38bdf8',
-        crown: '#facc15',
+        obsidian: '#ffffff',
+        'obsidian-elevated': '#fdf8f9',
+        violetglow: '#e11d48',
+        magentaglow: '#be123c',
+        electricblue: '#0284c7',
+        crown: '#b45309',
       },
       fontFamily: {
         display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        neon: '0 0 32px rgba(139, 92, 246, 0.28)',
-        gold: '0 0 24px rgba(250, 204, 21, 0.18)',
+        neon: '0 14px 36px rgba(225, 29, 72, 0.16)',
+        gold: '0 10px 26px rgba(180, 83, 9, 0.14)',
       },
     },
   },

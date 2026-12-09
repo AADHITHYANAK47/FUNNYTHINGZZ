@@ -44,7 +44,15 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/health", "/api/projects", "/api/reels", "/api/stats/latest").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    "/api/health",
+                    "/api/projects",
+                    "/api/reels",
+                    "/api/stats/latest",
+                    "/api/media",
+                    "/api/media/collections",
+                    "/api/analytics/**"
+                ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/enquiries", "/api/auth/login").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/auth/me").authenticated()

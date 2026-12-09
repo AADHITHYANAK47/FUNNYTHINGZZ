@@ -33,12 +33,29 @@ class PortfolioApiIntegrationTest {
 
         mockMvc.perform(get("/api/projects"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(6));
+            .andExpect(jsonPath("$.length()").value(7));
 
         mockMvc.perform(get("/api/stats/latest"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.followers").value(8761))
-            .andExpect(jsonPath("$.views7d").value(1100000));
+            .andExpect(jsonPath("$.followers").value(8777));
+
+        mockMvc.perform(get("/api/analytics/overview?preset=all"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.currentFollowers").value(8777))
+            .andExpect(jsonPath("$.profile.username").value("funny_thingzzz_07"))
+            .andExpect(jsonPath("$.profile.mediaCount").value(49))
+            .andExpect(jsonPath("$.totalReelsCount").value(29))
+            .andExpect(jsonPath("$.totalPostsCount").value(1))
+            .andExpect(jsonPath("$.totalStoriesCount").value(2))
+            .andExpect(jsonPath("$.dailyInsightsTimeline.length()").value(30));
+
+        mockMvc.perform(get("/api/analytics/media"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(30));
+
+        mockMvc.perform(get("/api/analytics/stories"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test

@@ -21,3 +21,6 @@ app:
   admin:
     bootstrap-email: admin@funnythingzzz07.local
     bootstrap-password: ChangeMe123!
+  instagram:
+    access-token:
+    ig-user-id:

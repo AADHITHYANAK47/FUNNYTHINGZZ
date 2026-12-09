@@ -30,3 +30,17 @@ app:
   admin:
     bootstrap-email: ${ADMIN_BOOTSTRAP_EMAIL:}
     bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+  instagram:
+    graph-base-url: ${INSTAGRAM_GRAPH_BASE_URL:https://graph.facebook.com}
+    api-version: ${INSTAGRAM_GRAPH_API_VERSION:v21.0}
+    access-token: ${INSTAGRAM_ACCESS_TOKEN:}
+    ig-user-id: ${INSTAGRAM_IG_USER_ID:}
+    token-expires-at: ${INSTAGRAM_TOKEN_EXPIRES_AT:}
+    meta-app-id: ${META_APP_ID:}
+    meta-app-secret: ${META_APP_SECRET:}
+    sync-cron: ${INSTAGRAM_SYNC_CRON:0 0 */6 * * *}
+    daily-snapshot-cron: ${INSTAGRAM_DAILY_SNAPSHOT_CRON:0 15 0 * * *}
+  supabase:
+    url: ${SUPABASE_URL:}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+    storage-bucket: ${SUPABASE_STORAGE_BUCKET:instagram-covers}

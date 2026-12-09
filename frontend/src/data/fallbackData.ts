@@ -1,4 +1,4 @@
-import type { ChannelStats, Project, Reel } from '../types';
+import type { AnalyticsSummary, ChannelStats, Project, StoryCollectionInfo } from '../types';
 
 export const BRAND_INFO = {
   name: 'FUNNYTHINGZZZ07',
@@ -11,14 +11,73 @@ export const BRAND_INFO = {
   tagline: 'AI STORIES. BIG IMAGINATION. UNLIMITED ENTERTAINMENT.',
 };
 
+export const STORY_COLLECTIONS: StoryCollectionInfo[] = [
+  {
+    slug: 'mystery-bike-stories',
+    name: 'Mystery Bike Stories',
+    filterLabel: 'Mystery Bike',
+    description:
+      'High-voltage Tamil AI thriller universe centered on nocturnal rides, suspense twists, and supernatural urban legends.',
+    mediaCount: 0,
+  },
+  {
+    slug: 'sheru-bhai-stories',
+    name: 'Sheru Bhai Stories',
+    filterLabel: 'Sheru Bhai',
+    description:
+      'Bold comedy-action AI storytelling packed with punchy Tamil humor, larger-than-life characters, and unexpected turns.',
+    mediaCount: 0,
+  },
+  {
+    slug: 'biryani-world',
+    name: 'Biryani World',
+    filterLabel: 'Biryani World',
+    description:
+      'Playful food-fantasy AI episodes celebrating flavor, street-style banter, and imaginative culinary adventures.',
+    mediaCount: 0,
+  },
+  {
+    slug: 'love-world',
+    name: 'Love World',
+    filterLabel: 'Love World',
+    description:
+      'Cinematic romance and heartfelt Tamil AI shorts exploring emotion, destiny, and vibrant visual storytelling.',
+    mediaCount: 0,
+  },
+  {
+    slug: 'time-machine-love-story',
+    name: 'Time Machine Love Story',
+    filterLabel: 'Time Machine',
+    description:
+      'Sci-fi romantic saga blending time-travel twists with emotional Tamil narrative beats.',
+    mediaCount: 0,
+  },
+  {
+    slug: 'ayyappa-ai-stories',
+    name: 'Ayyappa AI Stories',
+    filterLabel: 'Ayyappa',
+    description:
+      'Respectful devotional AI visual stories crafted with serene imagery, reverence, and cultural storytelling.',
+    mediaCount: 0,
+  },
+  {
+    slug: 'other-ai-entertainment',
+    name: 'Other AI Entertainment',
+    filterLabel: 'Other',
+    description:
+      'Standalone Tamil AI entertainment shorts, experiments, and bonus creative episodes.',
+    mediaCount: 0,
+  },
+];
+
 export const FALLBACK_PROJECTS: Project[] = [
   {
     id: 'seed-mystery-bike',
-    slug: 'mystery-bike',
-    title: 'Mystery Bike',
+    slug: 'mystery-bike-stories',
+    title: 'Mystery Bike Stories',
     description:
       'High-voltage Tamil AI thriller universe centered on nocturnal rides, suspense twists, and supernatural urban legends.',
-    category: 'AI Thriller',
+    category: 'Mystery Bike Stories',
     thumbnailUrl: '/assets/covers/mystery-bike-16x9.png',
     instagramUrl: null,
     published: true,
@@ -26,11 +85,11 @@ export const FALLBACK_PROJECTS: Project[] = [
   },
   {
     id: 'seed-sheru-bhai',
-    slug: 'sheru-bhai',
-    title: 'Sheru Bhai',
+    slug: 'sheru-bhai-stories',
+    title: 'Sheru Bhai Stories',
     description:
       'Bold comedy-action AI storytelling packed with punchy Tamil humor, larger-than-life characters, and unexpected turns.',
-    category: 'AI Comedy & Action',
+    category: 'Sheru Bhai Stories',
     thumbnailUrl: '/assets/covers/sheru-bhai-16x9.png',
     instagramUrl: null,
     published: true,
@@ -42,7 +101,7 @@ export const FALLBACK_PROJECTS: Project[] = [
     title: 'Biryani World',
     description:
       'Playful food-fantasy AI episodes celebrating flavor, street-style banter, and imaginative culinary adventures.',
-    category: 'AI Food Fantasy',
+    category: 'Biryani World',
     thumbnailUrl: '/assets/covers/biryani-world-16x9.png',
     instagramUrl: null,
     published: true,
@@ -54,7 +113,7 @@ export const FALLBACK_PROJECTS: Project[] = [
     title: 'Love World',
     description:
       'Cinematic romance and heartfelt Tamil AI shorts exploring emotion, destiny, and vibrant visual storytelling.',
-    category: 'AI Romance',
+    category: 'Love World',
     thumbnailUrl: '/assets/covers/love-world-16x9.png',
     instagramUrl: null,
     published: true,
@@ -66,7 +125,7 @@ export const FALLBACK_PROJECTS: Project[] = [
     title: 'Time Machine Love Story',
     description:
       'Sci-fi romantic saga blending time-travel twists with emotional Tamil narrative beats.',
-    category: 'AI Sci-Fi Romance',
+    category: 'Time Machine Love Story',
     thumbnailUrl: '/assets/covers/time-machine-love-story-16x9.png',
     instagramUrl: null,
     published: true,
@@ -78,79 +137,10 @@ export const FALLBACK_PROJECTS: Project[] = [
     title: 'Ayyappa AI Stories',
     description:
       'Respectful devotional AI visual stories crafted with serene imagery, reverence, and cultural storytelling.',
-    category: 'AI Devotional',
+    category: 'Ayyappa AI Stories',
     thumbnailUrl: '/assets/covers/ayyappa-ai-stories-16x9.png',
     instagramUrl: null,
     published: true,
-    featured: false,
-  },
-];
-
-export const FALLBACK_REELS: Reel[] = [
-  {
-    id: 'seed-reel-1',
-    title: 'Mystery Bike — Teaser Placeholder',
-    description: 'Placeholder card awaiting supplied Reel thumbnail and official Instagram Reel URL.',
-    category: 'AI Thriller',
-    thumbnailUrl: '/assets/covers/mystery-bike-4x5.png',
-    instagramUrl: null,
-    views: null,
-    publishedAt: null,
-    featured: true,
-  },
-  {
-    id: 'seed-reel-2',
-    title: 'Sheru Bhai — Teaser Placeholder',
-    description: 'Placeholder card awaiting supplied Reel thumbnail and official Instagram Reel URL.',
-    category: 'AI Comedy & Action',
-    thumbnailUrl: '/assets/covers/sheru-bhai-4x5.png',
-    instagramUrl: null,
-    views: null,
-    publishedAt: null,
-    featured: true,
-  },
-  {
-    id: 'seed-reel-3',
-    title: 'Biryani World — Teaser Placeholder',
-    description: 'Placeholder card awaiting supplied Reel thumbnail and official Instagram Reel URL.',
-    category: 'AI Food Fantasy',
-    thumbnailUrl: '/assets/covers/biryani-world-4x5.png',
-    instagramUrl: null,
-    views: null,
-    publishedAt: null,
-    featured: true,
-  },
-  {
-    id: 'seed-reel-4',
-    title: 'Love World — Teaser Placeholder',
-    description: 'Placeholder card awaiting supplied Reel thumbnail and official Instagram Reel URL.',
-    category: 'AI Romance',
-    thumbnailUrl: '/assets/covers/love-world-4x5.png',
-    instagramUrl: null,
-    views: null,
-    publishedAt: null,
-    featured: false,
-  },
-  {
-    id: 'seed-reel-5',
-    title: 'Time Machine Love Story — Teaser Placeholder',
-    description: 'Placeholder card awaiting supplied Reel thumbnail and official Instagram Reel URL.',
-    category: 'AI Sci-Fi Romance',
-    thumbnailUrl: '/assets/covers/time-machine-love-story-4x5.png',
-    instagramUrl: null,
-    views: null,
-    publishedAt: null,
-    featured: true,
-  },
-  {
-    id: 'seed-reel-6',
-    title: 'Ayyappa AI Stories — Teaser Placeholder',
-    description: 'Placeholder card awaiting supplied Reel thumbnail and official Instagram Reel URL.',
-    category: 'AI Devotional',
-    thumbnailUrl: '/assets/covers/ayyappa-ai-stories-4x5.png',
-    instagramUrl: null,
-    views: null,
-    publishedAt: null,
     featured: false,
   },
 ];
@@ -161,4 +151,30 @@ export const FALLBACK_STATS: ChannelStats = {
   views7d: 1_100_000,
   periodStart: '2026-12-01',
   periodEnd: '2026-12-07',
+};
+
+export const FALLBACK_ANALYTICS: AnalyticsSummary = {
+  apiConfigured: false,
+  apiAuthorized: false,
+  syncFresh: false,
+  lastSuccessfulSyncAt: null,
+  lastSyncStatus: 'NOT_CONFIGURED',
+  currentFollowers: null,
+  combinedSyncedMediaViews: null,
+  last7DaysViews: null,
+  last30DaysViews: null,
+  totalReelCount: 0,
+  totalPublishedMediaCount: 0,
+  newFollowers: null,
+  totalLikes: null,
+  totalComments: null,
+  totalShares: null,
+  bestPerformingReel: null,
+  dailyFollowerGrowth: [],
+  dailyViewsSeries: [],
+  categoryCounts: {},
+  manualHistoricalFollowers: 8761,
+  manualHistoricalViews7d: 1_100_000,
+  manualPeriodStart: '2026-12-01',
+  manualPeriodEnd: '2026-12-07',
 };

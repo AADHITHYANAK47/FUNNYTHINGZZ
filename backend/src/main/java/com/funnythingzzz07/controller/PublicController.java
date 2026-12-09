@@ -1,7 +1,10 @@
 package com.funnythingzzz07.controller;
 
+import com.funnythingzzz07.dto.ApiDtos.AnalyticsSummaryResponse;
 import com.funnythingzzz07.dto.ApiDtos.EnquiryRequest;
 import com.funnythingzzz07.dto.ApiDtos.EnquirySubmittedResponse;
+import com.funnythingzzz07.dto.ApiDtos.InstagramMediaResponse;
+import com.funnythingzzz07.dto.ApiDtos.StoryCollectionInfo;
 import com.funnythingzzz07.entity.ChannelStats;
 import com.funnythingzzz07.entity.CollaborationEnquiry;
 import com.funnythingzzz07.entity.Project;
@@ -10,6 +13,7 @@ import com.funnythingzzz07.repository.ChannelStatsRepository;
 import com.funnythingzzz07.repository.CollaborationEnquiryRepository;
 import com.funnythingzzz07.repository.ProjectRepository;
 import com.funnythingzzz07.repository.ReelRepository;
+import com.funnythingzzz07.service.AnalyticsService;
 import jakarta.validation.Valid;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -27,17 +31,20 @@ public class PublicController {
     private final ReelRepository reelRepo;
     private final ChannelStatsRepository statsRepo;
     private final CollaborationEnquiryRepository enquiryRepo;
+    private final AnalyticsService analyticsService;
 
     public PublicController(
         ProjectRepository projectRepo,
         ReelRepository reelRepo,
         ChannelStatsRepository statsRepo,
-        CollaborationEnquiryRepository enquiryRepo
+        CollaborationEnquiryRepository enquiryRepo,
+        AnalyticsService analyticsService
     ) {
         this.projectRepo = projectRepo;
         this.reelRepo = reelRepo;
         this.statsRepo = statsRepo;
         this.enquiryRepo = enquiryRepo;
+        this.analyticsService = analyticsService;
     }
 
     @GetMapping("/health")
@@ -67,6 +74,24 @@ public class PublicController {
             .toList();
     }
 
+    @GetMapping("/media")
+    public List<InstagramMediaResponse> listPublishedMedia(
+        @RequestParam(required = false) String category,
+        @RequestParam(required = false) Boolean featured
+    ) {
+        return analyticsService.listPublishedMedia(category, featured);
+    }
+
+    @GetMapping("/media/collections")
+    public List<StoryCollectionInfo> listStoryCollections() {
+        return analyticsService.listCollections();
+    }
+
+    @GetMapping("/analytics/summary")
+    public AnalyticsSummaryResponse analyticsSummary() {
+        return analyticsService.getAnalyticsSummary();
+    }
+
     @GetMapping("/stats/latest")
     public ResponseEntity<ChannelStats> latestStats() {
         return statsRepo.findTopByOrderByUpdatedAtDesc()
@@ -76,7 +101,6 @@ public class PublicController {
 
     @PostMapping("/enquiries")
     public ResponseEntity<EnquirySubmittedResponse> submitEnquiry(@Valid @RequestBody EnquiryRequest req) {
-        // Silent honeypot drop for automated bots
         if (req.companyWebsiteTrap() != null && !req.companyWebsiteTrap().isBlank()) {
             return ResponseEntity.status(HttpStatus.ACCEPTED).body(
                 new EnquirySubmittedResponse(UUID.randomUUID(), "RECEIVED", OffsetDateTime.now(), "Thank you for reaching out.")

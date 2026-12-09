@@ -1,11 +1,28 @@
-import { FALLBACK_PROJECTS, FALLBACK_REELS, FALLBACK_STATS } from '../data/fallbackData';
+import {
+  FALLBACK_ANALYTICS,
+  FALLBACK_PROJECTS,
+  FALLBACK_STATS,
+  STORY_COLLECTIONS,
+} from '../data/fallbackData';
 import type {
+  AnalyticsSummary,
   AuthSession,
   ChannelStats,
   CollaborationEnquiry,
+  CompleteAccountOverview,
+  ConnectInstagramPayload,
+  DiscoveredInstagramPage,
   EnquiryPayload,
+  InstagramMedia,
+  LeaderboardsResponse,
+  ManualMediaImportPayload,
+  MediaDetailResponse,
+  MediaUpdatePayload,
+  PostingTimeAnalysis,
   Project,
-  Reel,
+  StoryCollectionInfo,
+  StoryInsightItem,
+  SyncStatus,
 } from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
@@ -69,13 +86,93 @@ export async function fetchProjects(): Promise<{ data: Project[]; fromFallback: 
   }
 }
 
-export async function fetchReels(): Promise<{ data: Reel[]; fromFallback: boolean }> {
+export async function fetchInstagramMedia(
+  category?: string,
+  featured?: boolean,
+): Promise<{ data: InstagramMedia[]; fromFallback: boolean }> {
   try {
-    const data = await requestJson<Reel[]>('/api/reels');
+    const params = new URLSearchParams();
+    if (category && category !== 'All Stories' && category !== 'All') {
+      params.set('category', category);
+    }
+    if (featured !== undefined) {
+      params.set('featured', String(featured));
+    }
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const data = await requestJson<InstagramMedia[]>(`/api/media${qs}`);
     return { data, fromFallback: false };
   } catch {
-    return { data: FALLBACK_REELS, fromFallback: true };
+    return { data: [], fromFallback: true };
   }
+}
+
+export async function fetchStoryCollections(): Promise<StoryCollectionInfo[]> {
+  try {
+    return await requestJson<StoryCollectionInfo[]>('/api/media/collections');
+  } catch {
+    return STORY_COLLECTIONS;
+  }
+}
+
+export async function fetchAnalyticsSummary(): Promise<{
+  data: AnalyticsSummary;
+  fromFallback: boolean;
+}> {
+  try {
+    const data = await requestJson<AnalyticsSummary>('/api/analytics/summary');
+    return { data, fromFallback: false };
+  } catch {
+    return { data: FALLBACK_ANALYTICS, fromFallback: true };
+  }
+}
+
+export async function fetchCompleteOverview(
+  preset = '30d',
+  from?: string,
+  to?: string,
+): Promise<CompleteAccountOverview> {
+  const params = new URLSearchParams({ preset });
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  return requestJson<CompleteAccountOverview>(`/api/analytics/overview?${params.toString()}`);
+}
+
+export async function fetchAnalyticsMedia(opts: {
+  type?: 'ALL' | 'REELS' | 'VIDEO' | 'POST';
+  sort?: string;
+  q?: string;
+  from?: string;
+  to?: string;
+  category?: string;
+}): Promise<InstagramMedia[]> {
+  const params = new URLSearchParams();
+  if (opts.type) params.set('type', opts.type);
+  if (opts.sort) params.set('sort', opts.sort);
+  if (opts.q) params.set('q', opts.q);
+  if (opts.from) params.set('from', opts.from);
+  if (opts.to) params.set('to', opts.to);
+  if (opts.category) params.set('category', opts.category);
+  return requestJson<InstagramMedia[]>(`/api/analytics/media?${params.toString()}`);
+}
+
+export async function fetchMediaDetail(id: string): Promise<MediaDetailResponse> {
+  return requestJson<MediaDetailResponse>(`/api/analytics/media/${id}`);
+}
+
+export async function fetchStoriesAnalytics(): Promise<StoryInsightItem[]> {
+  return requestJson<StoryInsightItem[]>('/api/analytics/stories');
+}
+
+export async function fetchPostingTimes(from?: string, to?: string): Promise<PostingTimeAnalysis> {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  return requestJson<PostingTimeAnalysis>(`/api/analytics/posting-times${qs}`);
+}
+
+export async function fetchLeaderboards(): Promise<LeaderboardsResponse> {
+  return requestJson<LeaderboardsResponse>('/api/analytics/leaderboards');
 }
 
 export async function fetchLatestStats(): Promise<{ data: ChannelStats; fromFallback: boolean }> {
@@ -114,31 +211,89 @@ export async function adminCreateProject(
   return requestJson<Project>('/api/admin/projects', { method: 'POST', body: JSON.stringify(payload) }, token);
 }
 
-export async function adminUpdateProject(
-  token: string,
-  id: string,
-  payload: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>,
-): Promise<Project> {
-  return requestJson<Project>(`/api/admin/projects/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token);
-}
-
 export async function adminDeleteProject(token: string, id: string): Promise<void> {
   return requestJson<void>(`/api/admin/projects/${id}`, { method: 'DELETE' }, token);
 }
 
-export async function adminListReels(token: string): Promise<Reel[]> {
-  return requestJson<Reel[]>('/api/admin/reels', undefined, token);
+export async function adminListMedia(token: string): Promise<InstagramMedia[]> {
+  return requestJson<InstagramMedia[]>('/api/admin/media', undefined, token);
 }
 
-export async function adminCreateReel(
+export async function adminImportMedia(
   token: string,
-  payload: Omit<Reel, 'id' | 'createdAt'>,
-): Promise<Reel> {
-  return requestJson<Reel>('/api/admin/reels', { method: 'POST', body: JSON.stringify(payload) }, token);
+  payload: ManualMediaImportPayload,
+): Promise<InstagramMedia> {
+  return requestJson<InstagramMedia>(
+    '/api/admin/media/import',
+    { method: 'POST', body: JSON.stringify(payload) },
+    token,
+  );
 }
 
-export async function adminDeleteReel(token: string, id: string): Promise<void> {
-  return requestJson<void>(`/api/admin/reels/${id}`, { method: 'DELETE' }, token);
+export async function adminUpdateMedia(
+  token: string,
+  id: string,
+  payload: MediaUpdatePayload,
+): Promise<InstagramMedia> {
+  return requestJson<InstagramMedia>(
+    `/api/admin/media/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export async function adminDeleteMedia(token: string, id: string): Promise<void> {
+  return requestJson<void>(`/api/admin/media/${id}`, { method: 'DELETE' }, token);
+}
+
+export async function adminGetSyncStatus(token: string): Promise<SyncStatus> {
+  return requestJson<SyncStatus>('/api/admin/sync/status', undefined, token);
+}
+
+export async function adminDiscoverInstagramPages(
+  token: string,
+  accessToken: string,
+): Promise<DiscoveredInstagramPage[]> {
+  return requestJson<DiscoveredInstagramPage[]>(
+    '/api/admin/sync/discover',
+    { method: 'POST', body: JSON.stringify({ accessToken }) },
+    token,
+  );
+}
+
+export async function adminConnectInstagram(
+  token: string,
+  payload: ConnectInstagramPayload,
+): Promise<SyncStatus> {
+  return requestJson<SyncStatus>(
+    '/api/admin/sync/connect',
+    { method: 'POST', body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export async function adminGetOAuthUrl(token: string, redirectUri: string): Promise<{ url: string }> {
+  return requestJson<{ url: string }>(
+    `/api/admin/oauth/url?redirectUri=${encodeURIComponent(redirectUri)}`,
+    undefined,
+    token,
+  );
+}
+
+export async function adminExchangeOAuthCode(
+  token: string,
+  code: string,
+  redirectUri: string,
+): Promise<SyncStatus> {
+  return requestJson<SyncStatus>(
+    '/api/admin/oauth/exchange',
+    { method: 'POST', body: JSON.stringify({ code, redirectUri }) },
+    token,
+  );
+}
+
+export async function adminTriggerSyncNow(token: string): Promise<SyncStatus> {
+  return requestJson<SyncStatus>('/api/admin/collect', { method: 'POST' }, token);
 }
 
 export async function adminRecordStats(
