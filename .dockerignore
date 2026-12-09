@@ -1,0 +1,8 @@
+frontend/
+brand-assets/
+supabase/
+docs/
+backend/target/
+**/node_modules/
+.git/
+*.log
